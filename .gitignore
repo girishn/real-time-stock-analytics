@@ -35,3 +35,16 @@ override.tf.json
 # Ignore CLI configuration files
 .terraformrc
 terraform.rc
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+.venv/
+
+cdk.out/
+__pycache__/
+*.pyc
+.env

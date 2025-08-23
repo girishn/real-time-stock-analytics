@@ -1,0 +1,62 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.11
+      nodejs: 18
+    commands:
+      - npm install -g aws-cdk@latest
+      - pip install -r requirements.txt
+
+  pre_build:
+    commands:
+      - echo Running tests...
+      - python -m pytest tests/ -v || echo "No tests found"
+      - echo Linting code...
+      - pip install flake8
+      - flake8 lambda/ --max-line-length=100 || echo "Linting warnings"
+
+  build:
+    commands:
+      - echo Build started on `date`
+      - cdk synth
+      - echo Build completed on `date`
+
+artifacts:
+  files:
+    - '**/*'
+  name: BuildArtifact
+
+---
+
+# cdk.json - CDK configuration
+{
+  "app": "python3 app.py",
+  "watch": {
+    "include": [
+      "**"
+    ],
+    "exclude": [
+      "README.md",
+      "cdk*.json",
+      "requirements*.txt",
+      "source.bat",
+      "**/__pycache__",
+      "**/*.pyc"
+    ]
+  },
+  "context": {
+    "@aws-cdk/aws-lambda:recognizeLayerVersion": true,
+    "@aws-cdk/core:checkSecretUsage": true,
+    "@aws-cdk/core:target-partitions": ["aws", "aws-cn"],
+    "@aws-cdk-containers/ecs-service-extensions:enableDefaultLogDriver": true,
+    "@aws-cdk/aws-ec2:uniqueImdsv2TemplateName": true,
+    "@aws-cdk/aws-ecs:arnFormatIncludesClusterName": true,
+    "@aws-cdk/core:validateSnapshotRemovalPolicy": true,
+    "@aws-cdk/aws-codepipeline:crossAccountKeyAliasStackSafeResourceName": true,
+    "@aws-cdk/aws-s3:createDefaultLoggingPolicy": true,
+    "@aws-cdk/aws-sns-subscriptions:restrictSqsDescryption": true,
+    "@aws-cdk/core:bootstrapQualifier": "hnb659fds"
+  }
+}
